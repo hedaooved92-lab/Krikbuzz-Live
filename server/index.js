@@ -21,7 +21,8 @@ const createSimulator = require("./services/simulator");
 
 const app = express();
 app.disable("x-powered-by");
-app.use(cors({ origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(",").map(x => x.trim()) : true }));
+const allowedOrigins = (process.env.CORS_ORIGIN || "").split(",").map(x => x.trim()).filter(Boolean);
+app.use(cors({ origin: allowedOrigins.length ? allowedOrigins : false }));
 app.use(express.json({ limit: "20kb" }));
 app.use(express.static(path.join(__dirname, "../public")));
 
@@ -54,5 +55,4 @@ function shutdown() {
 }
 process.on("SIGTERM", shutdown);
 process.on("SIGINT", shutdown);
-
 module.exports = app;
