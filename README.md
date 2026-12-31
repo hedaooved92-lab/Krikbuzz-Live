@@ -1,6 +1,6 @@
 # Krikbuzz Live
 
-Krikbuzz Live is a Node.js/Express cricket live-score backend with SQLite storage, JWT authentication, WebSocket ball updates, predictions, leaderboard, chat, and a score Q&A endpoint.
+Krikbuzz Live is a Node.js/Express cricket demo with SQLite storage, JWT authentication, WebSocket ball updates, over predictions, leaderboard, community chat and a database-backed match assistant.
 
 ## Requirements
 - Node.js 20 or newer
@@ -8,14 +8,13 @@ Krikbuzz Live is a Node.js/Express cricket live-score backend with SQLite storag
 
 ## Run locally
 1. Copy `.env.example` to `.env`.
-2. Set `JWT_SECRET` to a long, random value.
-3. Install dependencies: `npm ci`
-4. Start: `npm start`
-5. Set `ADMIN_EMAIL` to the email address that should receive admin access on signup.
-6. Health check: `http://localhost:5000/api/health`
-7. Open `http://localhost:5000` for the responsive web interface.
+2. Set `JWT_SECRET` to a random secret of at least 32 characters.
+3. Set `ADMIN_EMAIL` to the email address that should receive admin access on signup.
+4. Install dependencies: `npm ci`.
+5. Start: `npm start`.
+6. Open `http://localhost:5000`.
 
-The service creates its SQLite tables and the `demo` match automatically. The email matching `ADMIN_EMAIL` receives the admin role when that account signs up; other accounts are fans.
+The service creates its SQLite tables and the `demo` match automatically. The account matching `ADMIN_EMAIL` receives the admin role when it signs up.
 
 ## API
 - `GET /api/health`
@@ -23,21 +22,25 @@ The service creates its SQLite tables and the `demo` match automatically. The em
 - `POST /api/auth/login` — `{ "email": "fan@example.com", "password": "at-least-8-chars" }`
 - `GET /api/matches`
 - `GET /api/matches/:id/balls?since=0`
-- `POST /api/predictions` (Bearer token) — `{ "innings": 1, "over": 0, "bucket": "0-5" }`
+- `POST /api/predictions` (Bearer token) — `{ "innings": 1, "over": 0, "bucket": "0-5" }`; only the next unstarted over is accepted.
 - `GET /api/predictions/leaderboard`
-- `GET /api/chat` (Bearer token)
-- `POST /api/chat` (Bearer token) — `{ "text": "Good match!" }`
-- `POST /api/ask` — `{ "question": "What is the current score?" }`
-- `POST /api/admin/simulate` (admin Bearer token) — generates one ball
+- `GET /api/chat` and `POST /api/chat` (Bearer token)
+- `POST /api/ask` — database-backed answers about current score, wickets, overs, run rate and latest ball.
+- `POST /api/admin/simulate` (admin Bearer token) — generates one ball.
 - WebSocket: `ws://localhost:5000/ws?matchId=demo&since=0`
 
-## Deployment (Render)
-The included `render.yaml` configures a Node web service and a persistent disk mounted at `/var/data`. Deploy the repository using Render Blueprint. Render generates `JWT_SECRET` automatically. During Blueprint setup, provide `ADMIN_EMAIL`; SQLite is stored at `/var/data/krikbuzz.db`. The persistent disk requires a paid Render service plan.
+## Demo cricket rules
+The continuous demo simulator uses 20-over innings and ends an innings at 10 wickets or 120 legal balls. It advances to the next innings and keeps sequence numbers increasing so WebSocket replay remains ordered. This is a continuous demo feed, not a real scheduled match; innings numbers continue increasing as the feed loops.
 
-## Important implementation notes
-- The live simulator generates a demo ball every three seconds.
-- Chat moderation currently uses a small keyword list; it is **not** an AI moderation model.
-- `/api/ask` currently uses database-backed rules; it is **not** a generative AI model.
-- The simulator is a continuous demo feed and does not yet implement complete real-match innings/over termination rules.
-- A responsive browser interface is served from the same Node service at `/`.
-- For production, review rate limiting, moderation, logging, authentication, and database backup policies before exposing the service publicly.
+## Security and limitations
+- Authentication and assistant endpoints have basic in-memory rate limits. These limits reset when the process restarts and are per process.
+- Chat moderation is a lightweight phrase/pattern filter, not an AI moderation service.
+- The match assistant uses stored match data and fixed answer rules; it is not a generative AI model.
+- Configure `CORS_ORIGIN` only when a separate trusted frontend origin is required.
+- For production, use persistent storage, backups, centralized rate limiting, stronger moderation, monitoring and an explicit account provisioning process for administrators.
+
+## Tests
+Run `npm test`. The smoke test exercises health, frontend delivery, signup/login, validation, chat moderation, assistant, admin simulation, innings transition, scoreboard and WebSocket replay.
+
+## Render
+The included `render.yaml` uses a paid web service with a persistent disk mounted at `/var/data`. The persistent disk is required for SQLite data to survive restarts. If deploying on the free instance, data is ephemeral and may be lost when the instance restarts or sleeps. Set `ADMIN_EMAIL` during setup; Render generates `JWT_SECRET`.
