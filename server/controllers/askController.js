@@ -2,64 +2,49 @@ const db = require("../config/db");
 
 function askQuestion(req, res) {
   try {
-    const { question } = req.body;
-
-    if (typeof question !== "string" || !question.trim()) {
-      return res.status(400).json({
-        message: "Question is required"
-      });
+    const { question } = req.body || {};
+    if (typeof question !== "string" || !question.trim() || question.length > 300) {
+      return res.status(400).json({ message: "Question must contain 1-300 characters" });
     }
 
-    const match = db.prepare(`
-      SELECT
-        COALESCE(SUM(runs), 0) AS runs,
+    const latestBall = db.prepare(`
+      SELECT innings FROM balls WHERE match_id = 'demo' ORDER BY seq DESC LIMIT 1
+    `).get();
+    const innings = latestBall ? latestBall.innings : 1;
+    const score = db.prepare(`
+      SELECT COALESCE(SUM(runs), 0) AS runs,
         COALESCE(SUM(wickets), 0) AS wickets,
-        COALESCE(SUM(is_legal), 0) AS legalBalls,
-        COUNT(*) AS totalBalls
-      FROM balls
-      WHERE match_id = 'demo'
-    `).get();
-
+        COALESCE(SUM(is_legal), 0) AS legalBalls
+      FROM balls WHERE match_id = 'demo' AND innings = ?
+    `).get(innings);
     const latest = db.prepare(`
-      SELECT commentary
-      FROM balls
-      WHERE match_id = 'demo'
-      ORDER BY seq DESC
-      LIMIT 1
+      SELECT commentary FROM balls WHERE match_id = 'demo' ORDER BY seq DESC LIMIT 1
     `).get();
 
-    const overs = Math.floor(match.legalBalls / 6);
-    const balls = match.legalBalls % 6;
-    const runRate = match.legalBalls
-      ? (match.runs / (match.legalBalls / 6)).toFixed(2)
-      : "0.00";
-
-    const q = question.toLowerCase();
+    const overs = Math.floor(score.legalBalls / 6);
+    const balls = score.legalBalls % 6;
+    const runRate = score.legalBalls
+      ? (score.runs / (score.legalBalls / 6)).toFixed(2) : "0.00";
+    const q = question.trim().toLowerCase();
     let answer;
 
     if (q.includes("score") || q.includes("run")) {
-      answer = `Demo match score: ${match.runs} runs, ${match.wickets} wickets.`;
+      answer = `Innings ${innings}: ${score.runs}/${score.wickets} (${overs}.${balls} overs).`;
     } else if (q.includes("wicket")) {
-      answer = `Total wickets fallen: ${match.wickets}.`;
+      answer = `Innings ${innings}: ${score.wickets} wickets have fallen.`;
     } else if (q.includes("over")) {
-      answer = `Overs completed: ${overs}.${balls}.`;
+      answer = `Innings ${innings}: ${overs}.${balls} overs completed.`;
     } else if (q.includes("rate")) {
       answer = `Current run rate: ${runRate}.`;
     } else if (q.includes("latest") || q.includes("last ball")) {
-      answer = latest
-        ? `Latest commentary: ${latest.commentary}`
-        : "No ball data available yet.";
+      answer = latest ? `Latest commentary: ${latest.commentary}` : "No ball data available yet.";
     } else {
       answer = "I can answer questions about the current score, runs, wickets, overs, run rate and latest ball only.";
     }
-
-    return res.json({ answer });
-
+    res.json({ answer, innings });
   } catch (error) {
     console.error("Ask API error:", error);
-    return res.status(500).json({
-      message: "Unable to answer question"
-    });
+    res.status(500).json({ message: "Unable to answer question" });
   }
 }
 
