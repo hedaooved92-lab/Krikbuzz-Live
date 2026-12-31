@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07111f">
+  <title>Krikbuzz Live</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Krikbuzz Live home"><span class="brand-mark">K</span> KRikbuzz <em>LIVE</em></a>
+    <div class="top-actions"><span id="connection" class="status">Connecting…</span><button id="logoutBtn" class="ghost hidden">Log out</button></div>
+  </header>
+  <main class="shell">
+    <section class="hero"><div><p class="eyebrow">REAL-TIME CRICKET EXPERIENCE</p><h1>Every ball.<br><span>Every moment.</span></h1><p class="muted">Follow the live demo, predict the over and join the conversation.</p></div><div class="hero-ball" aria-hidden="true">🏏</div></section>
+    <section id="authPanel" class="panel auth-panel">
+      <div class="section-head"><div><p class="eyebrow">YOUR ACCOUNT</p><h2>Sign in to play</h2></div><div class="tabs"><button class="tab active" data-mode="login">Login</button><button class="tab" data-mode="signup">Sign up</button></div></div>
+      <form id="authForm" class="form-grid"><label id="nameWrap" class="hidden">Name<input id="name" autocomplete="name"></label><label>Email<input id="email" type="email" autocomplete="email" required></label><label>Password<input id="password" type="password" minlength="8" autocomplete="current-password" required></label><button class="primary" type="submit" id="authSubmit">Login</button></form><p id="authMessage" class="feedback" role="status"></p>
+    </section>
+    <section class="score-layout">
+      <article class="panel score-panel"><div class="section-head"><div><p class="eyebrow">LIVE MATCH</p><h2 id="matchName">Krikbuzz Live Demo</h2></div><span class="live-pill"><i></i> LIVE</span></div><div class="score"><strong id="score">0/0</strong><span id="overs">0.0 overs</span></div><div class="stats"><div><span>RUN RATE</span><strong id="runRate">0.00</strong></div><div><span>LEGAL BALLS</span><strong id="legalBalls">0</strong></div><div><span>LAST BALL</span><strong id="lastBall">Waiting…</strong></div></div><div class="commentary"><span class="eyebrow">BALL-BY-BALL</span><p id="commentary">Waiting for the first delivery…</p></div></article>
+      <article class="panel"><div class="section-head"><div><p class="eyebrow">PREDICT THE OVER</p><h2>Runs in next over</h2></div></div><p class="muted small">Submit one prediction before the over starts. Exact bucket: 10 points; adjacent: 3 points.</p><form id="predictionForm"><label>Innings<input id="innings" type="number" min="1" value="1" required></label><label>Over number<input id="over" type="number" min="0" value="0" required></label><label>Runs bucket<select id="bucket"><option>0-5</option><option>6-10</option><option>11+</option></select></label><button class="primary" type="submit">Submit prediction</button></form><p id="predictionMessage" class="feedback" role="status"></p></article>
+    </section>
+    <section class="lower-grid">
+      <article class="panel"><div class="section-head"><div><p class="eyebrow">COMMUNITY</p><h2>Match chat</h2></div></div><div id="chatMessages" class="chat-list" aria-live="polite"><p class="muted small">Sign in to view and send messages.</p></div><form id="chatForm" class="inline-form"><label class="sr-only" for="chatText">Chat message</label><input id="chatText" maxlength="500" placeholder="Write a message…"><button class="primary" type="submit">Send</button></form><p id="chatMessage" class="feedback" role="status"></p></article>
+      <article class="panel"><div class="section-head"><div><p class="eyebrow">LEADERBOARD</p><h2>Top fans</h2></div><button id="refreshLeaderboard" class="ghost">Refresh</button></div><div id="leaderboard" class="leaderboard"><p class="muted small">No scores yet.</p></div></article>
+    </section>
+    <section class="lower-grid bottom-grid">
+      <article class="panel"><div class="section-head"><div><p class="eyebrow">MATCH ASSISTANT</p><h2>Ask about the match</h2></div></div><form id="askForm" class="inline-form"><label class="sr-only" for="question">Your question</label><input id="question" maxlength="300" placeholder="What is the current score?"><button class="primary" type="submit">Ask</button></form><p id="answer" class="answer" aria-live="polite">Ask about score, wickets, overs, run rate or the latest ball.</p></article>
+      <article id="adminPanel" class="panel hidden"><div class="section-head"><div><p class="eyebrow">ADMIN</p><h2>Match controls</h2></div></div><p class="muted small">Generate one demo delivery immediately.</p><button id="simulateBtn" class="primary">Simulate one ball</button><p id="adminMessage" class="feedback" role="status"></p></article>
+    </section>
+    <footer>KRikbuzz Live · Demo cricket feed · API and WebSocket powered</footer>
+  </main>
+  <script src="/app.js" defer></script>
+</body>
+</html>

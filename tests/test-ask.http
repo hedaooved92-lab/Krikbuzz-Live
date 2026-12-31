@@ -1,0 +1,7 @@
+### Ask about the current score
+POST http://localhost:5000/api/ask
+Content-Type: application/json
+
+{
+  "question": "What is the current score?"
+}
