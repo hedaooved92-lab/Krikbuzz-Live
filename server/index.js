@@ -21,6 +21,7 @@ const createSimulator = require("./services/simulator");
 
 const app = express();
 app.disable("x-powered-by");
+app.set("trust proxy", 1);
 const allowedOrigins = (process.env.CORS_ORIGIN || "").split(",").map(x => x.trim()).filter(Boolean);
 app.use(cors({ origin: allowedOrigins.length ? allowedOrigins : false }));
 app.use(express.json({ limit: "20kb" }));
